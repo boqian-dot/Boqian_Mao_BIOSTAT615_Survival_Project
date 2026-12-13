@@ -4,7 +4,8 @@ This individual BIOSTAT 615 project is being developed with OpenAI Codex, an
 agentic tool with access to the project files and terminal. The visible session
 identifies the GPT-6 model family; its exact variant/build is not exposed.
 The November 22 checkpoint session (verification, push preparation, and checkpoint
-report) used Claude Code with Claude Opus 5.5; see `docs/dev-log.md`.
+report) and the December 11 revision in response to instructor feedback used Claude
+Code with Claude Opus 5.5; see `docs/dev-log.md`.
 
 ## How agents are used
 
@@ -52,3 +53,26 @@ The actual restarted English prompt is retained in `docs/prompts.md`. Subsequent
 Chinese instructions and agent assignments are summarized in English and labeled
 as summaries rather than fabricated verbatim quotations. The log distinguishes
 local verification from remote publication and uncompleted course deliverables.
+
+## December 11 revision
+
+The author supplied the instructor's checkpoint feedback. Claude Code then:
+
+- used a web-reading subagent to summarize the three named KM tools;
+- reproduced the zero-printing p-value and other bugs by driving the app in
+  headless Chrome;
+- extended the R fixture script rather than hand-writing expected values; and
+- added tests for each change.
+
+Two first-draft test expectations were wrong:
+
+- One compared `logErfc` with too few asymptotic-series terms at small x. The
+  reference series was corrected, and the code was unchanged.
+- One required this app's teaching-only `1 − CDF` value to agree with R's within
+  about 2 spacings of 2^-53. The observed difference was 2.3 spacings, from two
+  erf implementations rounding a CDF near 1. That tolerance was widened to 4
+  spacings, with the reason in the test. Both values still have to be exactly 0
+  from Q = 71.
+
+The new R tail fixtures also exposed a real edge case: a "10^-0" exponent at
+Q = 0. It was fixed in the code.

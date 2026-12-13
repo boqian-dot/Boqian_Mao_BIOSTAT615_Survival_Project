@@ -9,6 +9,9 @@ export interface Subject {
 
 export type ConfidenceStatus = 'available' | 'no-events' | 'terminal-zero'
 
+/** Pointwise KM interval transforms, named as in R survfit(conf.type = ...). */
+export type ConfidenceType = 'log-log' | 'log' | 'plain' | 'logit' | 'arcsin'
+
 export interface SurvivalRow {
   time: number
   risk: number
@@ -18,6 +21,11 @@ export interface SurvivalRow {
   survival: number
   na: number
   naIncrement: number
+  /** Sum of log(1 - d/Y), kept directly; null at a terminal zero. */
+  logSurvival: number | null
+  /** Greenwood sum of d / (Y (Y - d)): the variance of log S(t). */
+  greenwood: number
+  /** Bounds for the transform requested from estimateSurvival (log-log by default). */
   lower: number | null
   upper: number | null
   ciStatus: ConfidenceStatus

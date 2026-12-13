@@ -221,6 +221,93 @@ describe('the linked survival-analysis learning workflow', () => {
     expect(screen.queryByRole('heading', { name: 'three-groups.csv' })).not.toBeInTheDocument()
   })
 
+  it('reports a p-value far below double precision instead of printing zero, and explains why', () => {
+    render(<App />)
+    chooseModule(/Compare groups/)
+    fireEvent.click(screen.getByRole('button', { name: /Large constructed trial/ }))
+    expect(screen.getByRole('button', { name: /Large constructed trial/ })).toHaveAttribute('aria-pressed', 'true')
+    const summary = document.querySelector('.logrank-summary') as HTMLElement
+    expect(within(summary).getByText('1553.9745')).toBeInTheDocument() // R survdiff chisq 1553.97451027872
+    expect(within(summary).getByText('7.32 times 10 to the power -340')).toBeInTheDocument()
+    expect(summary.textContent).not.toMatch(/0\.0000|< ?1e|Not estimable/)
+
+    const explainer = screen.getByText('Why this p-value never prints as zero').closest('details')!
+    const table = within(explainer).getByRole('table', { name: 'The same chi-square tail evaluated three ways' })
+    const rows = within(table).getAllByRole('row').slice(1)
+    expect(rows[0]!.textContent).toMatch(/^1 − CDF\(Q\)0 \(no digits left\)/)
+    expect(rows[1]!.textContent).toMatch(/0 \(no digits left\)/)
+    expect(rows[2]!.textContent).toMatch(/log p = −780\.88797/)
+    // Q = 50: the textbook route still prints digits, but already wrong in the fifth.
+    fireEvent.click(within(explainer).getByRole('button', { name: 'Q = 50' }))
+    // R: 1 - pchisq(50, 1) = 1.53743684450092e-12, versus the true 1.53745979442803e-12.
+    expect(rows[0]!.textContent).toMatch(/1\.53744 times 10 to the power -12.*relative error/)
+    expect(rows[1]!.textContent).toMatch(/1\.53746 times 10 to the power -12/)
+    expect(rows[1]!.textContent).not.toMatch(/relative error/)
+    fireEvent.change(within(explainer).getByLabelText('Try another statistic Q'), { target: { value: '75' } })
+    expect(rows[0]!.textContent).toMatch(/^1 − CDF\(Q\)0 \(no digits left\)/)
+    fireEvent.click(within(explainer).getByRole('button', { name: 'Back to this comparison' }))
+    expect(within(table).getByRole('columnheader', { name: /Q = 1553\.97/ })).toBeInTheDocument()
+  })
+
+  it('keeps log-log as the default band and offers R-verified alternative transforms across modules', () => {
+    render(<App />)
+    fireEvent.change(screen.getByLabelText('Selected observation time'), { target: { value: '1' } })
+    fireEvent.click(screen.getByLabelText('95% pointwise CI'))
+    const transform = screen.getByLabelText('Confidence interval transform')
+    expect(transform).toHaveValue('log-log')
+    const plot = screen.getByRole('img', { name: 'Kaplan-Meier survival curve for the eight-subject lesson' })
+    const band = () => plot.querySelector('path[data-band="lesson"]')?.getAttribute('d')
+    const logLogBand = band()
+    expect(screen.getByText('Shading: 95% pointwise CI (log-log)')).toBeInTheDocument()
+
+    const comparison = screen.getByRole('table', { name: /intervals at the selected time under each transform/ })
+    const cells = (label: string) => within(within(comparison).getByRole('button', { name: label }).closest('tr')!).getAllByRole('cell').slice(1).map(cell => cell.textContent)
+    // R survfit at t = 2 for the eight subjects (see tests/fixtures/r-reference.json).
+    expect(cells('Log-log')).toEqual(['0.3870', '0.9814', '0.5944', 'default'])
+    expect(cells('Log')).toEqual(['0.6734', '1.0000', '0.3266', 'upper capped at 1'])
+    expect(cells('Plain (linear)')).toEqual(['0.6458', '1.0000', '0.3542', 'upper capped at 1'])
+    expect(cells('Logit').slice(0, 2)).toEqual(['0.4627', '0.9827'])
+    expect(cells('Arcsine–square root').slice(0, 2)).toEqual(['0.5772', '0.9998'])
+
+    fireEvent.click(within(comparison).getByRole('button', { name: 'Plain (linear)' }))
+    expect(transform).toHaveValue('plain')
+    expect(band()).not.toBe(logLogBand)
+    expect(screen.getByText('Shading: 95% pointwise CI (plain (linear))')).toBeInTheDocument()
+    fireEvent.change(transform, { target: { value: 'log-log' } })
+    expect(band()).toBe(logLogBand)
+
+    // The choice carries to the group comparison.
+    fireEvent.change(transform, { target: { value: 'logit' } })
+    chooseModule(/Compare groups/)
+    fireEvent.click(screen.getByLabelText('95% pointwise CI'))
+    expect(screen.getByLabelText('Confidence interval transform')).toHaveValue('logit')
+  })
+
+  it('keeps simulator estimates readable when the generating hazard is far larger', () => {
+    render(<App />)
+    chooseModule(/Censoring lab/)
+    fireEvent.change(screen.getByLabelText('Hazard shape'), { target: { value: '2' } })
+    fireEvent.change(screen.getByLabelText(/Scale η/), { target: { value: '5' } })
+    fireEvent.change(screen.getByLabelText(/Follow-up horizon τ/), { target: { value: '100' } })
+    fireEvent.click(screen.getByLabelText('Show generating population truth'))
+    const hazard = screen.getByRole('img', { name: 'Observed censored versus complete-event Nelson-Aalen estimates' })
+    const yTicks = [...hazard.querySelectorAll('text.chart-tick[text-anchor="end"]')].map(t => Number(t.textContent))
+    // The Weibull H(100) = (100/5)^2 = 400 no longer sets the axis; the empirical NA does.
+    expect(Math.max(...yTicks)).toBeLessThan(20)
+    expect(screen.getByText('The dashed reference curve continues above the plotted range')).toBeInTheDocument()
+    const xTicks = [...hazard.querySelectorAll('text.chart-tick[text-anchor="middle"]')].map(t => t.textContent)
+    expect(xTicks).toEqual(['0', '20', '40', '60', '80', '100'])
+  })
+
+  it('explains how this lab differs from other Kaplan-Meier tools', () => {
+    render(<App />)
+    const details = screen.getByText('How this lab differs from other Kaplan–Meier tools').closest('details')!
+    expect(within(details).getByRole('link', { name: /Statistics Kingdom/ })).toHaveAttribute('href', 'https://www.statskingdom.com/kaplan-meier.html')
+    expect(within(details).getByRole('link', { name: /Public Health MicroSim/ })).toHaveAttribute('href', 'https://dmccreary.github.io/public-health/sims/kaplan-meier-explorer/main.html')
+    expect(within(details).getByRole('link', { name: /CTTIR/ })).toHaveAttribute('href', 'https://cttir.github.io/tutorials/shiny/11-survival-curve-builder.html')
+    expect(within(details).getByText(/Exact small p-values/)).toBeInTheDocument()
+  })
+
   it('links to numerical notices under the configured static deployment base', () => {
     render(<App />)
     const notices = screen.getByRole('link', { name: 'Numerical source notices' })

@@ -14,7 +14,8 @@ and the author's completed interview. Status must reflect observed evidence.
 | Canvas upload and Submission Comments URL | Author submission task; not performed by this agent. |
 | Checkpoint by Nov 23, 2026 11:59 PM ET | KM guided lesson, stepwise NA/log-rank, Weibull censoring simulator, pointwise KM intervals, working deployment and report. |
 | Final CSV mapping and supported-data validation | Implemented; 20 import tests and a full upload-to-two-group integration test pass. |
-| Statistical correctness | Hand/R fixtures and 151 statistical tests pass; full integrated check passes. |
+| Statistical correctness | Hand/R fixtures; 208 statistical tests pass (Dec 11), including five R-verified CI transforms and χ²₁ tails to Q = 10⁶; full integrated check passes. |
+| Instructor checkpoint feedback | Addressed Dec 11 (local): comparison with other KM tools (README and in-app), exact small p-values from log p, selectable CI transforms with log-log default, and bug fixes. See docs/dev-log.md. Not yet pushed. |
 | README, license, reproducible installation | README, MIT/license notices, lockfile, and full lint/type/test/build checks present. |
 | Final 5-10 minute video | Author-recorded demonstration and AI workflow; due Dec 17, 2026 3:30 PM ET. |
 | Comprehensive agentic-coding tutorial | Optional extension; not claimed as completed. |

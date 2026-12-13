@@ -396,3 +396,23 @@ These are English summaries of the actual restarted interview, not verbatim quot
 | Supported upload structure | Ordinary right censoring, one row per independent subject, one endpoint; explicit two-group selection when there are more groups. |
 | Intervals | Switchable KM 95% pointwise intervals; NA point estimates in the core. |
 | Separation and language | Separate survival repository; TrialSizer as a reference; all specification prose in English. |
+
+## 14. Post-checkpoint revision (December 11, 2026)
+
+Instructor feedback on the checkpoint changed the scope as follows. The original
+sections above are left as written.
+
+- **Interval transforms:** log-log remains the default KM 95% pointwise interval.
+  Log, plain, logit, and arcsine–square-root transforms are selectable alternatives
+  with a same-time comparison table. All use Greenwood's variance and are verified
+  against `survfit(conf.type = ...)`.
+- **p-value display:** p-values are reported from log p: four decimals for
+  p ≥ 0.001, otherwise m.mm × 10^e. No p-value prints as 0, including below the
+  double-precision range. A teaching explainer contrasts 1 − CDF, a direct double,
+  and the log-scale route.
+- **Constructed comparison dataset:** a deterministic 2,000-subject two-arm cohort
+  (integer formula, rebuilt in R) demonstrates an underflowing p-value in the
+  comparison module.
+- **Positioning:** the README and app explain how the lab differs from three
+  other Kaplan–Meier web tools and when to use each.
+

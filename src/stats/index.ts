@@ -1,8 +1,11 @@
 export type * from './types'
 export { DataValidationError, validateSubjects } from './validation'
-export { estimateSurvival, riskSetAt } from './survival'
+export { estimateSurvival, riskSetAt, pointwiseInterval, CONFIDENCE_TYPES, Z_975 } from './survival'
+export type { ConfidenceTypeInfo } from './survival'
 export { logRank } from './logrank'
-export { erfc, logErfc, chiSquare1Tail } from './numerics'
+export { erf, erfc, logErfc, chiSquare1Tail, naiveChiSquare1Tail } from './numerics'
+export { formatProbability, SMALLEST_NORMAL_DOUBLE } from './pvalue'
+export type { FormattedProbability } from './pvalue'
 export { DEFAULT_SIMULATION, simulateCohort, validateSimulationConfig,
   weibullQuantile, weibullSurvival, weibullCumulativeHazard, exponentialQuantile } from './simulation'
 export { checkPracticeAnswer } from './practice'

@@ -21,7 +21,8 @@ export default function Timeline({ subjects, selectedTime, maxTime, title = 'Ind
       {displayed.map((s, index) => {
         const py = top + index * 25;
         const atRisk = s.time >= selectedTime;
-        const color = s.group && groupColors?.[s.group] ? groupColors[s.group] : s.group === 'B' ? 'var(--amber)' : 'var(--teal)';
+        // Colour by group only in a group comparison; pooled views use one colour.
+        const color = s.group && groupColors?.[s.group] ? groupColors[s.group] : 'var(--teal)';
         return <g key={s.id} opacity={atRisk ? 1 : 0.32}>
           {atRisk && <rect x="2" y={py - 10} width="508" height="21" rx="5" fill="var(--teal-soft)" />}
           <text x={left - 14} y={py + 4} textAnchor="end" className="timeline-label">{s.id}</text>

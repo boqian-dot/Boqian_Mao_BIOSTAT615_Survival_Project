@@ -19,15 +19,60 @@ this address alone does not establish that a deployment succeeded.
 - **Nelson-Aalen:** reuse the risk sets, add d/Y contributions, and compare KM
   with exp(-NA) while keeping their estimands and finite-sample differences clear.
 - **Compare groups:** inspect observed/expected event counts, variance contributions,
-  the score, chi-square statistic, and approximate log-rank p-value.
+  the score, chi-square statistic, and approximate log-rank p-value. Switch to a
+  constructed 2,000-subject trial to see a p-value of 7.32 × 10⁻³⁴⁰ reported exactly,
+  with an explainer showing why textbook formulas would print 0.
 - **Censoring lab:** generate a seeded Weibull cohort, then vary independent
   dropout and administrative follow-up while keeping latent event times fixed.
 - **Your own data:** map CSV columns and status codes explicitly, inspect validation
   feedback, and explore supported observations without compulsory quizzes.
 
-KM offers a switch for **95% pointwise** log-log confidence intervals. NA shows
+KM offers a switch for **95% pointwise** confidence intervals. **Log-log is the
+default**; log (R's default), plain, logit, and arcsine–square-root transforms can be
+selected, and a side-by-side table shows all five at the selected time. NA shows
 point estimates. Curves stop at each group's last observed follow-up; a zero KM
 endpoint has an explicitly unavailable transformed interval.
+
+## How it compares with other Kaplan–Meier tools
+
+Survival Explorer is for **learning how the numbers are made**, not for fitting
+models. The other tools below are good at different jobs. Their descriptions
+summarize each tool's public page as checked on December 11, 2026.
+
+| | Survival Explorer | [KM Survival Curve Explorer](https://dmccreary.github.io/public-health/sims/kaplan-meier-explorer/main.html) (Public Health MicroSim) | [Kaplan–Meier calculator](https://www.statskingdom.com/kaplan-meier.html) (Statistics Kingdom) | [Survival Curve Builder](https://cttir.github.io/tutorials/shiny/11-survival-curve-builder.html) (CTTIR Shiny) |
+|---|---|---|---|---|
+| Main purpose | Guided teaching lab with linked step-by-step arithmetic | Quick visual simulation | General online calculator | Analysis tutorial app |
+| Data | Built-in lesson, constructed large trial, Weibull simulator, CSV with explicit column/status mapping | Simulated only (median, censoring %, n sliders) | Typed, pasted, or aggregated counts | Built-in lung/ovarian/pbc or CSV |
+| Methods | KM, Nelson–Aalen, two-group log-rank | KM, medians, log-rank | KM, cumulative incidence, log-rank for 2+ groups | KM, log-rank and weighted variants, Cox regression, PH diagnostics |
+| Shows the arithmetic | Every risk set, d/Y, O − E and variance contribution, linked to timelines and the curve; hidden-answer practice | Hover tooltips (per its specification) | Step-by-step table | Not described |
+| Censoring experiment | Latent event times held fixed while censoring changes; population and complete-data curves | Censoring % slider | No | Not described |
+| CI transform | Selectable; log-log default | Not stated | Not stated | Not stated |
+| Runs | In the browser; uploads never leave it | Web page | Web page | Local R Shiny session |
+| Checked against R | Yes: 63 reference datasets, every transform | Not stated | Not stated | Not stated |
+
+**Use Survival Explorer** to learn or teach where KM, NA, and log-rank numbers
+come from, to see what censoring does, or to inspect a modest dataset (up to 5,000
+rows) privately with exact small p-values. **Use another tool** for a one-minute
+visual intuition (MicroSim), three or more groups or aggregated counts
+(Statistics Kingdom), or covariates and Cox models (CTTIR, or R itself). This lab
+does not provide Cox regression, median-survival summaries, NA intervals, or
+weighted or multi-group tests.
+
+## Small p-values and numerical precision
+
+The log-rank p-value is the χ²₁ upper tail, p = erfc(√(Q/2)). Computed naively as
+1 − CDF(Q), it loses digits once p is small and is exactly 0 for Q > 70.1, because
+the CDF is rounded to a double near 1. Computed directly as a double, it has no
+cancellation but underflows: it is subnormal for Q > 1409 and 0 for Q > 1481.
+
+Survival Explorer evaluates **log p = log erfc(x)** with Cephes rational
+approximations on the log scale. It passes x² = Q/2 exactly instead of squaring
+√(Q/2), and switches to the exact-in-double asymptotic form for x ≥ 10⁸, so log p
+is finite for every finite Q. The display is built from log₁₀ p: p ≥ 0.001 shows
+four decimals, smaller values show m.mm × 10^e, and nothing prints as 0. The
+explainer under each log-rank result shows all three routes for the current Q or
+any Q you type. Tests compare log p and the displayed mantissa and exponent with
+R's `pchisq(..., log.p = TRUE)` up to Q = 10⁶, where R's own double result is 0.
 
 ## Run locally
 
@@ -87,16 +132,17 @@ Reference generation requires R with `survival` and `jsonlite`:
 npm run fixtures
 ```
 
-The committed fixtures record the actual versions and cover 62 datasets,
-including 50 fixed-seed cases, pooled/group curves, tied events/censoring,
-confidence boundaries, log-rank cases, extreme probability tails, and Weibull
-transforms. Normal frontend CI does not need R. The public R log-rank call uses
+The committed fixtures record the actual versions and cover 63 datasets,
+including 50 fixed-seed cases and the constructed 2,000-subject trial,
+pooled/group curves, tied events/censoring, all five interval transforms
+(`survfit(conf.type = ...)`), log-rank cases, 18 χ²₁ tails up to Q = 10⁶, and
+Weibull transforms. Normal frontend CI does not need R. The public R log-rank call uses
 integer-time fixtures; the documented `timefix` caveat is in
 [reference/NUMERICS.md](reference/NUMERICS.md).
 
 Tests also check PRNG output against an independent C harness, stable simulated
 subject prefixes, explicit CSV mapping/error behavior, and linked teaching
-interactions. The first integrated version passed 179 tests, lint, strict TypeScript, and production build. See the development log for actual check results and corrections.
+interactions. The first integrated version passed 179 tests, lint, strict TypeScript, and production build. After the December revision in response to checkpoint feedback, `npm run check` passes 243 tests in 8 files. See the development log for actual check results and corrections.
 Never edit expected fixtures by hand to make failing code pass.
 
 ## Deployment

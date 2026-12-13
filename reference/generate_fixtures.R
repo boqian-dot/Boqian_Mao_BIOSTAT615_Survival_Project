@@ -30,12 +30,32 @@ for (i in seq_len(50)) {
     sample(0:40, n, replace = TRUE), rbinom(n, 1, .65))
 }
 
+# Constructed two-arm cohort (see src/data/precision.ts): integer arithmetic
+# only, so R rebuilds the identical records. Its log-rank p is about 1e-339.
+i <- 1:1000
+cases$precision_demo <- data.frame(
+  id = c(paste0("C", i), paste0("T", i)),
+  time = c(1 + (37 * i) %% 60, 25 + (53 * i) %% 150),
+  event = c(as.integer(i %% 8 != 0), as.integer(i %% 3 != 0)),
+  group = rep(c("Control", "Treatment"), each = 1000), stringsAsFactors = FALSE)
+
+# lower/upper keep the default log-log transform; the alternatives are added
+# as lower_<type>/upper_<type> from the same survfit call with conf.type changed.
+alternative_types <- c("log", "plain", "logit", "arcsin")
+km_fit <- function(dat, type) survfit(Surv(time,event) ~ 1, data = dat, stype = 1, ctype = 1,
+                 robust = FALSE, timefix = FALSE, conf.type = type, conf.int = .95)
 km_reference <- function(dat) {
-  fit <- survfit(Surv(time,event) ~ 1, data = dat, stype = 1, ctype = 1,
-                 robust = FALSE, timefix = FALSE, conf.type = "log-log", conf.int = .95)
-  data.frame(time = fit$time, risk = fit$n.risk, events = fit$n.event,
+  fit <- km_fit(dat, "log-log")
+  out <- data.frame(time = fit$time, risk = fit$n.risk, events = fit$n.event,
              censored = fit$n.censor, survival = fit$surv, na = fit$cumhaz,
              lower = fit$lower, upper = fit$upper)
+  for (type in alternative_types) {
+    alt <- km_fit(dat, type)
+    stopifnot(identical(alt$time, fit$time))
+    out[[paste0("lower_", type)]] <- alt$lower
+    out[[paste0("upper_", type)]] <- alt$upper
+  }
+  out
 }
 logrank_reference <- function(dat, name) {
   if (length(unique(dat$group)) != 2 || name == "near_distinct" || sum(dat$event) == 0) return(NULL)
@@ -59,9 +79,21 @@ fixture_cases <- lapply(names(cases), function(name) {
   list(name = name, subjects = dat, rows = km_reference(dat),
        groupRows = lapply(groups, km_reference), logrank = logrank_reference(dat, name))
 })
-qs <- c(0,1,3.841458820694124,10,50,100,500,1000,1400)
+# Extreme tails: p underflows to 0 in R's own double result beyond Q ~ 1481,
+# while the log-probability stays finite. naivePValue is the textbook 1 - CDF,
+# kept only to show the cancellation the application avoids.
+qs <- c(0,1,3.841458820694124,10,50,70,71,100,500,1000,1400,1409,1500,2000,5000,1e4,1e5,1e6)
 tails <- data.frame(statistic = qs, pValue = pchisq(qs, 1, lower.tail = FALSE),
-                    logPValue = pchisq(qs, 1, lower.tail = FALSE, log.p = TRUE))
+                    logPValue = pchisq(qs, 1, lower.tail = FALSE, log.p = TRUE),
+                    naivePValue = 1 - pchisq(qs, 1))
+# Reference scientific display: 3 significant digits of p from its log10.
+tails$log10PValue <- tails$logPValue / log(10)
+tails$exponent <- floor(tails$log10PValue)
+tails$mantissa <- formatC(10^(tails$log10PValue - tails$exponent), format = "f", digits = 2)
+carry <- as.numeric(tails$mantissa) >= 10
+tails$exponent[carry] <- tails$exponent[carry] + 1
+tails$mantissa[carry] <- "1.00"
+tails$signifPValue <- signif(tails$pValue, 3)
 transforms <- expand.grid(uniform = c(1e-10,1e-6,.1,.5,.9,1-1e-10),
                           shape = c(.6,1,2), scale = c(5,20,50))
 transforms$eventTime <- qweibull(transforms$uniform, transforms$shape, transforms$scale)
@@ -72,7 +104,7 @@ truth$survival <- pweibull(truth$time,truth$shape,truth$scale,lower.tail=FALSE)
 truth$cumulativeHazard <- -pweibull(truth$time,truth$shape,truth$scale,lower.tail=FALSE,log.p=TRUE)
 fixtures <- list(metadata = list(R = R.version.string, survival = as.character(packageVersion("survival")),
   jsonlite = as.character(packageVersion("jsonlite")), seed = 6152026,
-  command = "Rscript reference/generate_fixtures.R", confidence = "95% pointwise log-log",
+  command = "Rscript reference/generate_fixtures.R", confidence = "95% pointwise; lower/upper log-log, lower_<type>/upper_<type> for log, plain, logit, arcsin",
   ties = "exact recorded times; KM timefix=FALSE; public log-rank oracle only integer times",
   source = "R survival::survfit, survival::survdiff; stats::pchisq/qweibull/qexp/pweibull"),
   cases = fixture_cases, tails = tails, transforms = transforms, dropout = dropout, truth = truth)

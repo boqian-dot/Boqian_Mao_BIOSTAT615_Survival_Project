@@ -94,3 +94,84 @@ of a Chinese instruction, not a verbatim quotation.
   course Google Doc template and submits the link on Canvas.
 
 GitHub Actions and Pages results are recorded below only after they are observed.
+
+## December 11 2026 — Revision after instructor checkpoint feedback
+
+Agent for this session: Claude Code (Claude Opus 5.5) with filesystem, terminal,
+R, and a local headless Chrome. The author pasted the instructor's checkpoint
+comments and asked the agent to revise the project accordingly. This is an English
+summary of a Chinese instruction, not a verbatim quotation.
+
+### Feedback and response
+
+The instructor's four points, paraphrased:
+
+1. *Explain how this lab differs from other KM browsers* (a Public Health MicroSim
+   KM explorer, the Statistics Kingdom calculator, and the CTTIR Shiny survival
+   curve builder) *and when users would choose it.* A subagent read each tool's
+   public page. The README now has a comparison table and "use this / use
+   another tool" guidance. The app has a matching "How this lab differs" panel.
+   Claims about the other tools are limited to what their pages state; anything
+   not stated is marked as such.
+2. *Small p-values print as zero; fix this with attention to numerical precision.*
+   The display had used `p.toFixed(4)`, so any p < 5e-5 printed "0.0000", and
+   anything below 1e-16 printed "< 1e−16". The p-value is now formatted from
+   log p (mantissa and exponent from log₁₀ p), so it never prints as 0.
+   `logErfc` takes x² = Q/2 exactly and has an asymptotic branch for x ≥ 1e8,
+   so log p is finite for every finite Q. A constructed, deterministic
+   2,000-subject trial (Q = 1553.97, p = 7.32 × 10⁻³⁴⁰, for which R's own
+   `pchisq` returns 0) and an explainer contrast three routes: 1 − CDF (exactly 0
+   from Q = 71), a direct double (0 from Q ≈ 1481), and log scale (reported).
+3. *Keep log-log as the default, but offer an alternative view.* The checkpoint
+   had asked whether users should be able to switch transforms. KM intervals now
+   offer log-log (default), log, plain, logit, and arcsine–square-root. The choice
+   carries across modules, and a table compares all five at the selected time.
+   Each transform is checked against R `survfit(conf.type = ...)` on every
+   reference dataset.
+4. *Fix current bugs.* Found by driving the app in headless Chrome, including a
+   5,000-row two-group CSV, and fixed:
+   - The p-value bugs above.
+   - Time labels kept only four significant digits, so distinct times such as
+     10000.3 and 10001.7 both displayed as "10000" in selectors and trace tables.
+   - Axis ticks fell at non-round values (1.17, 2.33, …; 3663, 7325, …). Ticks
+     now use 1/2/2.5/5 × 10^k steps.
+   - In the simulator, showing the generating Weibull H(t) (up to 400 with shape
+     2, scale 5, horizon 100) set the y-axis and flattened the estimates. Smooth
+     reference curves are now clipped, with a legend note.
+   - Timelines coloured any group named "B" amber even in pooled views.
+   - With thousands of censorings, full-size censor marks smeared the curve.
+   - On phones the 820-unit chart was scaled down to unreadable text; charts now
+     draw at the measured width below 640 px.
+   - The log-rank interpretation said "a large p-value is not evidence…" even
+     when p was tiny; it now applies to any p.
+   - Signed zero: p = 1 could have formatted as "10^-0".
+
+### Verification
+
+- `Rscript reference/generate_fixtures.R` (R 4.4.2, survival 3.8.6) regenerated the
+  fixtures with new conf.type columns, 9 more tails, and the constructed trial.
+  A script confirmed every previously committed reference value is unchanged.
+- `npm run check` passed: ESLint, strict TypeScript, **243 tests in 8 files**
+  (208 statistics, 20 import, 15 UI/scale), and the production build.
+- Visual checks in headless Chrome at 1400 px and 390 px covered the new controls,
+  the explainer, the simulator axis, and the 5,000-row upload. On the local
+  development server the 5,000-row KM view rendered in about 0.6 s, and switching
+  to its two-group comparison took about 0.6 s. That run reported
+  p = 7.87 × 10⁻¹⁰⁰⁸ where the previous build printed "< 1e−16".
+- The changes are local. Commit, push, Actions, and Pages results are recorded
+  only after they occur.
+
+## December 13 2026 — Final video materials
+
+Agent for this session: Claude Code (Claude Opus 5.5). The author asked for slides
+and a script for the final video: a live demo of the deployed app with voice-over,
+plus slides on R verification and agent use. This is an English summary of a
+Chinese instruction, not a verbatim quotation.
+
+- Drafted a six-slide deck and a timed script (about 1,000 spoken words, target
+  8:00). Both are kept in the ignored `output/video/` folder, outside the public tree.
+- Built a demo CSV from R's `survival::lung`: renamed columns, the original 1/2
+  status codes, and sex recoded as female/male. R `survdiff` gives χ² = 10.3267,
+  p = 0.00131. The app's `logRank` on the same records gives the same values,
+  checked with a temporary test that was then removed.
+- No application source changed. The video has not been recorded yet.
