@@ -78,7 +78,7 @@ describe('the linked survival-analysis learning workflow', () => {
     expect(cellsAt(7)).toEqual(['1', '1', '0', '0', '0'])
     for (const time of [3, 5, 6]) expect(cellsAt(time)).toEqual(masked)
     expect(getCurve(plot, 'lesson')).toBe(initialPrefix)
-    expect(screen.getByText(/The curve shows the worked prefix through t = 2/)).toBeInTheDocument()
+    expect(screen.getByText(/The curve shows worked steps through t = 2\. Solve or reveal t = 3 to extend it; this step’s worked answer is shown below\./)).toBeInTheDocument()
 
     // Returning to an already-revealed demonstration does not expose practice answers.
     fireEvent.change(screen.getByLabelText('Selected observation time'), { target: { value: '0' } })
@@ -96,6 +96,22 @@ describe('the linked survival-analysis learning workflow', () => {
     expect(cellsAt(7)).toEqual(['1', '1', '0', '0', '0'])
     fireEvent.click(screen.getByRole('button', { name: /Reset lesson/ }))
     for (const time of [3, 5, 6, 7]) expect(cellsAt(time)).toEqual(masked)
+  })
+
+  it('names the unsolved step that holds back the curve and jumps to it', () => {
+    render(<App />)
+    const select = screen.getByLabelText('Selected observation time') as HTMLSelectElement
+    // Jumping to t = 6 with t = 3 unsolved: the caption must say why the curve stops at t = 2.
+    fireEvent.change(select, { target: { value: '4' } })
+    expect(screen.getByText(/The curve shows worked steps through t = 2\. Solve or reveal t = 3 to extend it\./)).toBeInTheDocument()
+    expect(screen.queryByText(/The curve stops at the previous worked update/)).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Go to t = 3' }))
+    expect(select.value).toBe('2')
+    expect(screen.getByText(/The curve stops at the previous worked update/)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Go to t =/ })).not.toBeInTheDocument()
+    // The timeline axis uses whole-number ticks, like the curve.
+    const timeline = screen.getByRole('img', { name: /^Individual follow-up/ })
+    expect([...timeline.querySelectorAll('text.chart-tick')].map(t => t.textContent)).toEqual(['0', '1', '2', '3', '4', '5', '6', '7'])
   })
 
   it('offers a hint and worked answer without permanently blocking lesson navigation', () => {

@@ -156,7 +156,7 @@ export default function UploadPanel({ onDataset, onClear }: UploadPanelProps) {
           </label>)}</div>
         </>}
         <h3>3. Confirm the study structure</h3>
-        <label className="field"><span><input type="checkbox" checked={mapping.designConfirmed} onChange={(event) => changeMapping({ designConfirmed: event.target.checked })} /> I confirm one independent subject per row, one event endpoint, ordinary right censoring, and a common time origin and unit.</span></label>
+        <label className="checkbox-label confirm-design"><input type="checkbox" checked={mapping.designConfirmed} onChange={(event) => changeMapping({ designConfirmed: event.target.checked })} /><span>I confirm one independent subject per row, one event endpoint, ordinary right censoring, and a common time origin and unit.</span></label>
         <p className="helper">File checks cannot prove independent censoring or subject independence. Left truncation, interval censoring, competing risks, recurrent events, weights, and repeated subject records are outside the supported scope.</p>
         <button type="button" className="button button-secondary" onClick={() => setChecked(true)}>Validate mapping</button>
         {checked && report && <>

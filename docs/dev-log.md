@@ -174,4 +174,34 @@ Chinese instruction, not a verbatim quotation.
   status codes, and sex recoded as female/male. R `survdiff` gives χ² = 10.3267,
   p = 0.00131. The app's `logRank` on the same records gives the same values,
   checked with a temporary test that was then removed.
-- No application source changed. The video has not been recorded yet.
+- No application source changed at that point. The video has not been recorded yet.
+
+### Later the same day: push, deploy, and three small UI fixes
+
+- On the author's instruction, commit `24e2aa7` (the December 11 revision) was
+  pushed to `main`. The "Checks and GitHub Pages" workflow succeeded, and the live
+  site served the same bundle as the local build, including the constructed trial,
+  the five-transform comparison, and the tool comparison.
+- The author asked why the lesson curve stops after t = 2 when t = 6 is selected.
+  The curve reveals only the contiguous prefix of solved steps, which is intended,
+  but the caption did not say which step was missing. Changes made after the
+  author approved them:
+  - The lesson caption now names the first unsolved time that holds the curve
+    back ("Solve or reveal t = 3 to extend it") and has a "Go to t = 3" button.
+  - The study-structure checkbox on the upload tab now sits on the same line as its
+    text instead of on a separate row.
+  - The follow-up timeline uses the same whole-number axis ticks as the curves
+    (0 to 7 in the lesson) instead of fractional ticks.
+- The author and the agent agreed to make the video demo-first: the deployed site
+  carries the method explanations, and only five slides remain (cover, differences
+  from other KM tools, R checks, agent use, summary). The deck and script stay in
+  the ignored `output/video/` folder.
+
+### Verification
+
+- A new UI test selects t = 6 with t = 3 unsolved, checks that the caption names
+  t = 3, that the button returns to t = 3, and that the timeline ticks read 0 to 7.
+- `npm run check` passed: ESLint, strict TypeScript, **244 tests in 8 files**, and
+  the production build. Headless Chrome screenshots of the local production preview
+  showed the new caption, the aligned checkbox, and the whole-number timeline axis.
+- Push, Actions, and Pages results for these fixes are recorded only after they occur.

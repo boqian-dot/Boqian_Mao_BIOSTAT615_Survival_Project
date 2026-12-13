@@ -1,4 +1,5 @@
 import type { Subject } from '../stats';
+import { niceTicks } from './chartScale';
 
 interface Props {
   subjects: Subject[];
@@ -30,7 +31,7 @@ export default function Timeline({ subjects, selectedTime, maxTime, title = 'Ind
           {s.event === 1 ? <circle cx={x(s.time)} cy={py} r="4" fill={color} /> : <g stroke={color} strokeWidth="2"><line x1={x(s.time) - 4} x2={x(s.time) + 4} y1={py} y2={py} /><line x1={x(s.time)} x2={x(s.time)} y1={py - 4} y2={py + 4} /></g>}
         </g>;
       })}
-      {[0, 1, 2, 3, 4].map(i => <text key={i} className="chart-tick" x={x(end * i / 4)} y={height - 5} textAnchor="middle">{Number((end * i / 4).toPrecision(3))}</text>)}
+      {niceTicks(end, 7).map(tick => <text key={tick} className="chart-tick" x={x(tick)} y={height - 5} textAnchor="middle">{tick}</text>)}
     </svg></div>
     {subjects.length > 50 && <p className="helper">Timelines show the first 50 of {subjects.length.toLocaleString()} subjects. All {subjects.length.toLocaleString()} contribute to the estimates.</p>}
   </div>;
