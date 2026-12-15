@@ -1,11 +1,13 @@
 # AI usage
 
-This individual BIOSTAT 615 project is being developed with OpenAI Codex, an
-agentic tool with access to the project files and terminal. The visible session
-identifies the GPT-6 model family; its exact variant/build is not exposed.
-The November 22 checkpoint session (verification, push preparation, and checkpoint
-report) and the December 11 revision in response to instructor feedback used Claude
-Code with Claude Opus 5.5; see `docs/dev-log.md`.
+This individual BIOSTAT 615 project was designed and first implemented with
+OpenAI Codex, an agentic tool with access to the project files and terminal. The
+visible session identifies the GPT-6 model family; its exact variant/build is not
+exposed. Every later session used Claude Code with Claude Opus 5.5: the
+November 22 checkpoint (verification, push preparation, and checkpoint report), the
+December 11 revision in response to instructor feedback, the December 13 UI fixes
+and video materials, and the December 15 pre-submission review. See
+[docs/dev-log.md](docs/dev-log.md) for the chronological record.
 
 ## How agents are used
 
@@ -23,7 +25,7 @@ CSV column mapping, method/data restrictions, GitHub Pages, and checkpoint/final
 priorities. `SPEC.md` distinguishes these choices from implementation defaults.
 
 Verification uses independent hand calculations and R survival fixtures rather
-than accepting AI output on appearance. The development log will record actual
+than accepting AI output on appearance. The development log records actual
 test results, failures, corrections, and publication status. The author is
 responsible for understanding the shipped statistical methods and explaining
 their verification in the final video.
@@ -38,8 +40,8 @@ their verification in the final video.
 - An R reference-call issue with explicit `survdiff(timefix=FALSE)` was observed;
   the fixture strategy documents the working integer-time oracle.
 
-See `docs/dev-log.md` for the chronological record. This document will be updated
-as development proceeds; it does not claim unperformed tests or a finished demo.
+See [docs/dev-log.md](docs/dev-log.md) for the chronological record. This document
+was kept current through the final submission; it does not claim unperformed tests.
 
 ## First implementation evidence
 
@@ -49,7 +51,7 @@ regeneration was byte-identical. Browser inspection exposed an early-answer leak
 in the lesson, which was fixed and regression-tested. Dependency audit findings
 in a development glob-matcher were resolved with a tested patched override.
 
-The actual restarted English prompt is retained in `docs/prompts.md`. Subsequent
+The actual restarted English prompt is retained in [docs/prompts.md](docs/prompts.md). Subsequent
 Chinese instructions and agent assignments are summarized in English and labeled
 as summaries rather than fabricated verbatim quotations. The log distinguishes
 local verification from remote publication and uncompleted course deliverables.
@@ -76,3 +78,24 @@ Two first-draft test expectations were wrong:
 
 The new R tail fixtures also exposed a real edge case: a "10^-0" exponent at
 Q = 0. It was fixed in the code.
+
+## December 13 and 15 sessions
+
+- **UI fixes from the author's own use.** While rehearsing the demo, the author
+  asked why the lesson curve stopped after t = 2 at t = 6. The agent traced it to
+  intended behavior with an unclear caption, and, after the author approved,
+  made the caption name the unsolved step with a button to jump to it. It also
+  aligned the upload checkbox and switched the timeline to whole-number ticks.
+  Each change has a test.
+- **Video materials.** The agent drafted the slides and a timed script. The author
+  chose a demo-first video with five slides, and records and narrates it. The
+  materials stay outside the public repository.
+- **Pre-submission review.** The author supplied the final code-submission
+  checklist. The agent fresh-cloned the public repository and ran the README steps,
+  drove every module of the live site in a new incognito browser profile, scanned
+  the whole Git history for credentials, and checked every README link. Gaps it
+  found and fixed with the author's approval: the README now puts the app link
+  first, links every document, names the audience, has a short walkthrough, and
+  cites the methods. The agent wrote the reference list from the standard sources
+  for each method. One caption grammar slip ("1 event update") was fixed with a
+  test.

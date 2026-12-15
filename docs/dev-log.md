@@ -204,4 +204,50 @@ Chinese instruction, not a verbatim quotation.
 - `npm run check` passed: ESLint, strict TypeScript, **244 tests in 8 files**, and
   the production build. Headless Chrome screenshots of the local production preview
   showed the new caption, the aligned checkbox, and the whole-number timeline axis.
-- Push, Actions, and Pages results for these fixes are recorded only after they occur.
+- Commit `fe044bf` was pushed. Its "Checks and GitHub Pages" run succeeded, and the
+  live site serves bundle `index-FdDnMETD.js`, the same as the local build, with the
+  new caption and checkbox text.
+- The five-slide deck and the demo-first script (about 940 spoken words, target
+  8:00) were rebuilt in `output/video/`, and the shared online script was updated
+  to match.
+
+## December 15 2026 — Pre-submission review against the final checklist
+
+Agent for this session: Claude Code (Claude Opus 5.5). The author supplied the
+final code-submission instructions and asked for a check of the GitHub repository
+before submitting. This is an English summary of a Chinese instruction, not a
+verbatim quotation.
+
+### Read-only checks before any change
+
+- The repository is public, GitHub detects the MIT license, and local `main`
+  matched `origin/main`.
+- Fresh-clone test: a new clone in an empty directory ran `npm ci` and
+  `npm run check` as the README states (244 tests in 8 files, build succeeded),
+  producing the same bundle file name as the live site. `npm run dev` served the
+  app at the repository base path.
+- Live site in a new headless Chrome incognito profile: every module was driven.
+  KM practice answers were accepted, "Go to t = 3" jumped, the five CI transforms
+  were offered with log-log selected, the NA overlay drew, log-rank gave p = 0.8584
+  and 7.32 × 10⁻³⁴⁰ for the constructed trial, the censoring lab moved from 62 to
+  29 events out of 100 at γ = 0.1, τ = 10, and the `lung` demo CSV loaded as 228
+  subjects, 165 events, 63 censored, with log-rank p = 0.0013. The app logged no
+  console errors and no failed requests.
+- History scan: no credentials, keys, or `.env` files in any commit, and no file
+  was ever committed and later removed, so the course handouts never entered the
+  history. Every README link resolved.
+
+### Gaps found and fixed, after the author approved
+
+- README: the hedged "intended GitHub Pages address" sentence is replaced by an
+  App link at the top, followed by links to every document. New sections name the
+  audience, give a six-step walkthrough, and list the methods with references. The
+  test count is updated (243 to 244), and file mentions are now links.
+- `AI_USAGE.md` and `docs/requirements.md` describe the final state instead of
+  work in progress.
+- The lesson caption said "1 event update the estimate"; it now agrees in number,
+  with a UI test for both the singular and plural forms.
+- `*.mov` and `*.mp4` are ignored, so local screen recordings for the video cannot
+  be committed by accident.
+- The history has four commits before this session (Oct 31, Nov 22, two on
+  Dec 13). It was not rewritten; this session's changes are separate commits.
