@@ -4,15 +4,62 @@ An interactive survival-analysis teaching lab for BIOSTAT 615, Fall 2026.
 Learn how individual follow-up records become Kaplan-Meier survival estimates,
 Nelson-Aalen cumulative hazard, and a two-group log-rank test.
 
-**Author:** Boqian Mao (boqian)  
-**Repository:** https://github.com/boqian-dot/Boqian_Mao_BIOSTAT615_Survival_Project
+- **App:** https://boqian-dot.github.io/Boqian_Mao_BIOSTAT615_Survival_Project/
+  (GitHub Pages; runs entirely in the browser, no sign-in)
+- **Source:** https://github.com/boqian-dot/Boqian_Mao_BIOSTAT615_Survival_Project
+- **Benchmark against existing tools:** [How it compares with other Kaplan–Meier tools](#how-it-compares-with-other-kaplanmeier-tools)
+- **Methods and references:** [below](#methods-and-references); formulas, numerical
+  details, and third-party notices in [reference/NUMERICS.md](reference/NUMERICS.md)
+- **Correctness checks:** [How correctness is checked](#how-correctness-is-checked);
+  R reference generator [reference/generate_fixtures.R](reference/generate_fixtures.R)
+- **AI usage:** [AI_USAGE.md](AI_USAGE.md) · **Development log:** [docs/dev-log.md](docs/dev-log.md)
+- **Design and requirements:** [SPEC.md](SPEC.md) · [docs/requirements.md](docs/requirements.md) ·
+  [docs/prompts.md](docs/prompts.md)
+- **License:** [MIT](LICENSE)
 
-The intended GitHub Pages address is
-https://boqian-dot.github.io/Boqian_Mao_BIOSTAT615_Survival_Project/ .
-Remote publication and deployment status are recorded in `docs/dev-log.md`;
-this address alone does not establish that a deployment succeeded.
+**Author:** Boqian Mao (boqian)
 
-## Explore the application
+## Who it is for
+
+Students meeting survival analysis for the first time, for example in an
+introductory biostatistics course, who want to see where every number in a
+Kaplan-Meier table, a Nelson-Aalen curve, and a log-rank test comes from; and
+instructors who want a live, step-by-step classroom demonstration of risk sets
+and censoring. It can also give a quick, private look at a modest right-censored
+dataset. It is not a replacement for a full survival package: there is no Cox
+regression and no test for three or more groups.
+
+## Quick walkthrough
+
+1. Open the [app](https://boqian-dot.github.io/Boqian_Mao_BIOSTAT615_Survival_Project/).
+   The **Kaplan–Meier** tab starts with eight subjects. Press **Next** to step
+   through the two worked observation times (t = 1, an event; t = 2, a censoring).
+2. At t = 3, predict the number at risk Y, the events d, and the new Ŝ (for
+   example `7/12`), then press **Check answers**. **Need a hint?** and **Show
+   worked answer** are there if you get stuck. Tick **95% pointwise CI** and
+   choose a transform (log-log is the default); the table under the chart shows
+   all five transforms at the selected time.
+3. **Nelson–Aalen** reuses the same risk sets and adds up d/Y. Tick
+   **Compare KM with exp(−NA)** to overlay the two estimates.
+4. **Compare groups** walks through observed and expected events, variance
+   contributions, and the log-rank χ². Choose **Large constructed trial
+   (n = 2,000)** to see p = 7.32 × 10⁻³⁴⁰ reported exactly, and open the explainer
+   to see why textbook formulas would print 0.
+5. **Censoring lab** simulates a seeded Weibull cohort. Raise **Dropout rate γ**
+   or shorten **Follow-up horizon τ**: every latent event time stays fixed, so the
+   observed curve (solid) can be compared with the complete-event curve and, with
+   **Show generating population truth**, the true curve (both dashed).
+6. **Your own data:** upload a CSV (a template can be downloaded), map the
+   follow-up time, status, optional group, and optional ID columns, then assign
+   every status code to Event or Censored. With R's `lung` coding, for example,
+   code 2 (dead) is an event and code 1 is censored. Confirm the study design,
+   press **Validate mapping**, then **Explore this dataset**, and use **Compare two
+   groups** for a log-rank test.
+
+Each module also has a direct link: `#lesson`, `#nelson-aalen`, `#comparison`,
+`#simulator`, and `#upload` after the app address.
+
+## What it does
 
 - **Kaplan-Meier lesson:** eight individual timelines, two worked observation
   times, then predict-and-check practice with fractions, hints, and worked answers.
@@ -57,6 +104,49 @@ visual intuition (MicroSim), three or more groups or aggregated counts
 (Statistics Kingdom), or covariates and Cox models (CTTIR, or R itself). This lab
 does not provide Cox regression, median-survival summaries, NA intervals, or
 weighted or multi-group tests.
+
+## Methods and references
+
+- **Kaplan–Meier product-limit estimator** Ŝ(t) = Π (1 − d/Y) over event times;
+  a subject censored at an event time stays in that time's risk set
+  (Kaplan and Meier, 1958).
+- **Greenwood variance and pointwise 95% intervals** on the log-log (default), log,
+  plain, logit, and arcsine–square-root scales, as in R's `survfit(conf.type = ...)`
+  (Greenwood, 1926; Borgan and Liestøl, 1990; Klein and Moeschberger, 2003).
+- **Nelson–Aalen cumulative hazard** Ĥ(t) = Σ d/Y, compared with KM through exp(−Ĥ)
+  (Nelson, 1972; Aalen, 1978).
+- **Two-group log-rank test:** observed minus expected events with the
+  hypergeometric variance for tied events, referred to χ² with 1 degree of freedom
+  (Mantel, 1966; Peto and Peto, 1972).
+- **Censoring simulation:** latent Weibull event times, independent exponential
+  dropout, and administrative censoring at the horizon, drawn from seeded
+  xoshiro128\*\* streams (Blackman and Vigna, 2021).
+- **χ² upper tail** as log erfc with Cephes rational approximations (Moshier, 1989),
+  adapted through SciPy's xsf library; see the next section.
+
+Aalen, O. (1978). Nonparametric inference for a family of counting processes.
+*The Annals of Statistics*, 6(4), 701–726.  
+Blackman, D., and Vigna, S. (2021). Scrambled linear pseudorandom number generators.
+*ACM Transactions on Mathematical Software*, 47(4), Article 36.  
+Borgan, Ø., and Liestøl, K. (1990). A note on confidence intervals and bands for the
+survival function based on transformations. *Scandinavian Journal of Statistics*,
+17(1), 35–41.  
+Greenwood, M. (1926). *The Natural Duration of Cancer.* Reports on Public Health and
+Medical Subjects, No. 33. London: HMSO.  
+Kaplan, E. L., and Meier, P. (1958). Nonparametric estimation from incomplete
+observations. *Journal of the American Statistical Association*, 53(282), 457–481.  
+Klein, J. P., and Moeschberger, M. L. (2003). *Survival Analysis: Techniques for
+Censored and Truncated Data* (2nd ed.). Springer.  
+Mantel, N. (1966). Evaluation of survival data and two new rank order statistics
+arising in its consideration. *Cancer Chemotherapy Reports*, 50(3), 163–170.  
+Moshier, S. L. (1989). *Methods and Programs for Mathematical Functions.* Ellis Horwood.  
+Nelson, W. (1972). Theory and applications of hazard plotting for censored failure
+data. *Technometrics*, 14(4), 945–966.  
+Peto, R., and Peto, J. (1972). Asymptotically efficient rank invariant test
+procedures. *Journal of the Royal Statistical Society, Series A*, 135(2), 185–207.  
+Therneau, T. M. *A Package for Survival Analysis in R.* R package `survival`
+(reference fixtures generated with version 3.8.6),
+https://CRAN.R-project.org/package=survival.
 
 ## Small p-values and numerical precision
 
@@ -142,24 +232,24 @@ integer-time fixtures; the documented `timefix` caveat is in
 
 Tests also check PRNG output against an independent C harness, stable simulated
 subject prefixes, explicit CSV mapping/error behavior, and linked teaching
-interactions. The first integrated version passed 179 tests, lint, strict TypeScript, and production build. After the December revision in response to checkpoint feedback, `npm run check` passes 243 tests in 8 files. See the development log for actual check results and corrections.
+interactions. The first integrated version passed 179 tests, lint, strict TypeScript, and production build. After the December revision in response to checkpoint feedback, `npm run check` passes 244 tests in 8 files. See the [development log](docs/dev-log.md) for actual check results and corrections.
 Never edit expected fixtures by hand to make failing code pass.
 
 ## Deployment
 
-`.github/workflows/checks.yml` runs checks on pushes and pull requests. A successful
+[.github/workflows/checks.yml](.github/workflows/checks.yml) runs checks on pushes and pull requests. A successful
 main-branch build can deploy `dist/` to GitHub Pages. In repository **Settings →
 Pages**, set the deployment source to **GitHub Actions**. Vite's base path matches
 this repository's name. Pull requests run checks without publishing.
 
 ## Project process and limitations
 
-`SPEC.md` is the AI-authored design from the restarted interview. The checkpoint
-requires the teaching modules and censoring simulator by November 23; the final
-requires CSV import/exploration and completed documentation/video by December 17.
-`docs/requirements.md` tracks course requirements and outstanding evidence.
+[SPEC.md](SPEC.md) is the AI-authored design from the restarted interview. The checkpoint
+(November 23) required the teaching modules and censoring simulator; the final
+version (December 17) adds CSV import and exploration, documentation, and the video.
+[docs/requirements.md](docs/requirements.md) tracks course requirements and how each was met.
 
-`AI_USAGE.md` and `docs/dev-log.md` describe actual agent use, failures, corrections,
+[AI_USAGE.md](AI_USAGE.md) and [docs/dev-log.md](docs/dev-log.md) describe actual agent use, failures, corrections,
 and verification. The application is educational: small or heavily censored
 samples can give uninformative estimates or an unavailable group test. A large
 p-value does not show equivalence; group comparisons do not establish causation.
@@ -169,7 +259,7 @@ sample, and censored observations as distinct quantities.
 
 ## Credits and license
 
-New project code is MIT-licensed; see `LICENSE`. R survival supplies independent
+New project code is MIT-licensed; see [LICENSE](LICENSE). R survival supplies independent
 references, with KM/NA/log-rank methods attributed in the numerical documentation.
 The complementary-error routine adapts Cephes coefficients through SciPy/xsf
 (BSD terms), and seeded streams adapt the public-domain xoshiro128** algorithm.
