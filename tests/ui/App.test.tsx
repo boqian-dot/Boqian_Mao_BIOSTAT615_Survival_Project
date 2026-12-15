@@ -23,6 +23,8 @@ describe('the linked survival-analysis learning workflow', () => {
     expect(screen.getByRole('heading', { name: 'Follow the calculation' })).toBeInTheDocument()
     const selector = screen.getByLabelText('Selected observation time')
     expect(selector).toHaveValue('0')
+    const caption = () => document.querySelector('.chart-caption')?.textContent
+    expect(caption()).toBe('At t = 1, 1 event updates the estimate.')
 
     fireEvent.click(screen.getByRole('button', { name: /^Next/ }))
     expect(selector).toHaveValue('1')
@@ -51,6 +53,7 @@ describe('the linked survival-analysis learning workflow', () => {
     expect(within(time3).getByText('2')).toBeInTheDocument()
     expect(within(time3).getByText('0.5833')).toBeInTheDocument()
     expect(screen.queryByText(/The curve stops at the previous worked update/)).not.toBeInTheDocument()
+    expect(caption()).toBe('At t = 3, 2 events update the estimate.')
 
     fireEvent.click(screen.getByRole('button', { name: /Reset lesson/ }))
     expect(selector).toHaveValue('0')
