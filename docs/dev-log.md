@@ -251,3 +251,12 @@ verbatim quotation.
   be committed by accident.
 - The history has four commits before this session (Oct 31, Nov 22, two on
   Dec 13). It was not rewritten; this session's changes are separate commits.
+
+### Verification
+
+- `npm run check` passed: ESLint, strict TypeScript, **244 tests in 8 files**, and
+  the production build.
+- Commits `6788cba`, `a59fea4`, and `fbf0e21` were pushed. The "Checks and GitHub
+  Pages" run succeeded, and the live site serves bundle `index-Cs-qitzI.js`,
+  byte-identical to the local build, with the corrected caption. On GitHub, the
+  README's in-page links resolve to their section headings.
